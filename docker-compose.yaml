@@ -1,0 +1,38 @@
+version: '3.7'
+
+services:
+
+  mongodb:
+    image: mongo:latest # Используем официальный образ MongoDB
+    container_name: gsr-mongodb
+    restart: always # Автоматический перезапуск
+    ports:
+      - 27017:27017 # Проброс порта: внешний_порт:порт_контейнера
+    environment:
+      # Настраиваем переменные для аутентификации
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+      # Настраиваем базу данных, которую будет использовать приложение
+      MONGO_INITDB_DATABASE: gsr-mongodb
+    volumes:
+      # Сохраняем данные вне контейнера, чтобы они не терялись
+      - mongodb_data:/data/db
+
+
+
+
+
+  backend:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    ports:
+      - '3000:3000'
+    env_file: .env
+    volumes:
+      - ./uploads:/usr/src/app/uploads
+
+
+
+volumes:
+    mongodb_data:
